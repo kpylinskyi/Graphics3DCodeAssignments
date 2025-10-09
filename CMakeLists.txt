@@ -133,3 +133,5 @@ foreach (assignment ${ASSIGNMENTS})
         add_subdirectory(${ASSIGNMENTS_DIR}/${assignment})
     endif ()
 endforeach ()
+
+
