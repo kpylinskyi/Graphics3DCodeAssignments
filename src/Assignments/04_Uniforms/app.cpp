@@ -82,12 +82,13 @@ void SimpleShapeApplication::init() {
     GLuint u_mixer_buffer_handle;
     OGL_CALL(glCreateBuffers(1, &u_mixer_buffer_handle));
     OGL_CALL(glNamedBufferData(u_mixer_buffer_handle, sizeof(Mixer), nullptr, GL_STATIC_DRAW));
+    // Passing with `glNamedBufferSubData` for demonstration.
     OGL_CALL(glNamedBufferSubData(u_mixer_buffer_handle, 0, sizeof(Mixer), reinterpret_cast<const void*>(&mixer)));
 
     // Create a Uniform Transformations Buffer.
     GLuint u_transformations_buffer_handle;
     OGL_CALL(glCreateBuffers(1, &u_transformations_buffer_handle));
-    // Just passing structure object, it's already satisfy std140 alignment.
+    // Just passing structure object, it's already satisfy std140 alignment rules.
     OGL_CALL(glNamedBufferData(u_transformations_buffer_handle, 16 * sizeof(GLfloat), reinterpret_cast<const void*>(&transformation), GL_STATIC_DRAW));
 
     // Bind the buffer to binding point 1

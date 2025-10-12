@@ -55,16 +55,13 @@ struct Mixer {
  * must be aligned to 8-byte boundaries, and each vec2 in a uniform block
  * is padded to 16 bytes in std140 layout.
  *
- * Memory layout (64 bytes total):
- * [scale_x][scale_y][pad][pad] | [trans_x][trans_y][pad][pad] |
- *  0       4        8    12      16       20       24   28
- * [rot00][rot01][pad][pad] | [rot10][rot11][pad][pad]
- *  32    36     40   44      48    52     56   60
+ * Memory layout (48 bytes total):
+ * [scale_x][scale_y] | [trans_x][trans_y] | [rot00][rot01][pad][pad] | [rot10][rot11][pad][pad]
+ * 0        4           8        12          16     20     24   28      32     36     40   44
  *
  * std140 rules applied:
- * - Rule 2: vec2 aligned to 8 bytes, but padded to 16 bytes in uniform blocks
- * - Rule 4: Each element of this array is aligned to a 16-byte boundary
- * - Rule 5: mat2 treated as array of 2 vec2 columns, each padded to 16 bytes
+ * - Rule 2: vec2 aligned to 8 bytes.
+ * - Rule 5 and 4: mat2 treated as array of 2 vec2 columns, each padded to 16 bytes
  *
  * Transformations are applied in order: scale → rotate → translate
  *
@@ -75,13 +72,11 @@ struct Mixer {
  */
 struct Transformation {
     float scale[2];         ///< Scale factors (x, y) - offsets 0, 4
-    float padding1[2];      ///< Padding to 16-byte boundary - offsets 8, 12
-    float translation[2];   ///< Translation offset (x, y) - offsets 16, 20
-    float padding2[2];      ///< Padding to 16-byte boundary - offsets 24, 28
-    float rotation_col1[2]; ///< Rotation matrix column 1 [m00, m01] - offsets 32, 36
-    float padding3[2];      ///< Padding to 16-byte boundary - offsets 40, 44
-    float rotation_col2[2]; ///< Rotation matrix column 2 [m10, m11] - offsets 48, 52
-    float padding4[2];      ///< Padding to 16-byte boundary - offsets 56, 60
+    float translation[2];   ///< Translation offset (x, y) - offsets 8, 16
+    float rotation_col1[2]; ///< Rotation matrix column 1 [m00, m01] - offsets 16, 24
+    float padding1[2];      ///< Padding to 16-byte boundary - offsets 24, 32
+    float rotation_col2[2]; ///< Rotation matrix column 2 [m10, m11] - offsets 32, 40
+    float padding2[2];      ///< Padding to 16-byte boundary - offsets 40, 48
 
     /**
      * @brief Construct a Transformation uniform buffer
@@ -95,13 +90,11 @@ struct Transformation {
         const glm::mat2& rotation = glm::mat2(1.0f, 0.0f, 0.0f, 1.0f)
     ) :
         scale{scale.x, scale.y},
-        padding1{0.0f, 0.0f},
         translation{translation.x, translation.y},
-        padding2{0.0f, 0.0f},
         rotation_col1{rotation[0][0], rotation[0][1]},
-        padding3{0.0f, 0.0f},
+        padding1{0.0f, 0.0f},
         rotation_col2{rotation[1][0], rotation[1][1]},
-        padding4{0.0f, 0.0f}
+        padding2{0.0f, 0.0f}
     {}
 };
 
