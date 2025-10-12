@@ -14,6 +14,7 @@
 #include "Application/utils.h"
 
 #include "uniforms.h"
+#include "glm/gtc/constants.hpp"
 
 void SimpleShapeApplication::init() {
 
@@ -62,6 +63,11 @@ void SimpleShapeApplication::init() {
     // Uniforms
     const Mixer mixer(0.5f, 0.0f, 0.0f, 1.0f);
 
+    // Transformations
+    constexpr float theta = 1.0*glm::pi<float>()/6.0f;//30 degrees
+    auto cs = std::cos(theta);
+    auto ss = std::sin(theta);
+    const Transformation transformation({0.5f, 0.5f}, {0.0f, -0.25f}, {cs, ss, -ss, cs});
     // Generating the buffer and loading the vertex data into it.
     GLuint v_buffer_handle;
     OGL_CALL(glCreateBuffers(1, &v_buffer_handle));
@@ -78,6 +84,15 @@ void SimpleShapeApplication::init() {
     OGL_CALL(glNamedBufferData(u_mixer_buffer_handle, sizeof(Mixer), nullptr, GL_STATIC_DRAW));
     OGL_CALL(glNamedBufferSubData(u_mixer_buffer_handle, 0, sizeof(Mixer), reinterpret_cast<const void*>(&mixer)));
 
+    // Create a Uniform Transformations Buffer.
+    GLuint u_transformations_buffer_handle;
+    OGL_CALL(glCreateBuffers(1, &u_transformations_buffer_handle));
+    // Just passing structure object, it's already satisfy std140 alignment.
+    OGL_CALL(glNamedBufferData(u_transformations_buffer_handle, 16 * sizeof(GLfloat), reinterpret_cast<const void*>(&transformation), GL_STATIC_DRAW));
+
+    // Bind the buffer to binding point 1
+    OGL_CALL(glBindBufferBase(GL_UNIFORM_BUFFER, 1, u_transformations_buffer_handle));
+
     OGL_CALL(glGenVertexArrays(1, &vao_));
     OGL_CALL(glBindVertexArray(vao_));
     // Bind VBO
@@ -86,6 +101,8 @@ void SimpleShapeApplication::init() {
     OGL_CALL(glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, i_buffer_handle));
     // Bind Uniform Mixer
     OGL_CALL(glBindBufferBase(GL_UNIFORM_BUFFER, 0, u_mixer_buffer_handle));
+    // Bind Uniform Transformations
+    OGL_CALL(glBindBufferBase(GL_UNIFORM_BUFFER, 1, u_transformations_buffer_handle));
 
     // Vertex positions (x, y, z)
     OGL_CALL(glEnableVertexAttribArray(0));
