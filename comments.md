@@ -14,3 +14,7 @@
 
 13.10.2025 11:50:18 OK
 Ale bufory uniform nie są częścią stanu Vertex Array Object, więc bindowanie ich wewnątrz nic nie da (chyba). 
+
+# PVM 5/5
+
+3.11.2025 10:49:42 OK
