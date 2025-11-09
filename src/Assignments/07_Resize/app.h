@@ -4,11 +4,8 @@
 
 #pragma once
 
-#include <vector>
-
-#include "glad/gl.h"
-
 #include "glm/glm.hpp"
+#include "glad/gl.h"
 
 #include "Application/application.h"
 
@@ -33,7 +30,7 @@ private:
     float aspect_;
     float near_;
     float far_;
-   
+
     glm::mat4 P_;
     glm::mat4 V_;
     glm::mat4 M_;

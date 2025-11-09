@@ -21,11 +21,6 @@
 
 #include <glm/gtc/type_ptr.hpp>  
 
-void SimpleShapeApplication::framebuffer_resize_callback(int w, int h) {
-       Application::framebuffer_resize_callback(w, h);
-        aspect_ = static_cast<float>(frame_buffer_size().first) / static_cast<float>(frame_buffer_size().second);
-        OGL_CALL(glViewport(0, 0, w, h));
-}
 
 void SimpleShapeApplication::init() {
 
@@ -41,7 +36,18 @@ void SimpleShapeApplication::init() {
         exit(-1);
     }
 
-    // A vector containing the x,y,z vertex coordinates and RGB colors for each vertex
+    auto [w, h] = frame_buffer_size();
+
+    fov_ = glm::radians(45.0f);
+    aspect_ = static_cast<float>(w) / static_cast<float>(h);
+    near_ = 0.1f;
+    far_ = 20.0f;
+
+    V_ = glm::lookAt(glm::vec3(2.0f, 1.0f, 2.0f),   // eye
+                              glm::vec3(0.0f,  0.0f, 0.0f),   // center
+                              glm::vec3(0.0f,  0.0f, 1.0f));  // up
+    M_ = {1.0f};
+
     std::vector<GLfloat> vertices = {
         //Base
         -0.5f, 0.5f, 0.0f,  0.5f, 0.5f, 0.5f,
@@ -78,18 +84,7 @@ void SimpleShapeApplication::init() {
         7, 8, 9,
         10, 11, 12,
         15, 14, 13
-    };  
-
-    fov_ = glm::radians(45.0f);
-    aspect_ = static_cast<float>(frame_buffer_size().first) / static_cast<float>(frame_buffer_size().second);
-    near_ = 0.1f;
-    far_ = 20.0f;
-
-    V_ = glm::lookAt(glm::vec3(2.0f, 1.0f, 2.0f),   // eye
-                     glm::vec3(0.0f,  0.0f, 0.0f),   // center
-                     glm::vec3(0.0f,  0.0f, 1.0f));  // up
-    M_ = 1.0f;
-    
+    };
 
     // Generating the buffer and loading the vertex data into it.
     GLuint v_buffer_handle;
@@ -101,10 +96,10 @@ void SimpleShapeApplication::init() {
     OGL_CALL(glCreateBuffers(1, &i_buffer_handle));
     OGL_CALL(glNamedBufferData(i_buffer_handle, indices.size() * sizeof(GLubyte), indices.data(), GL_STATIC_DRAW));
     
-    //Uniform buffer 
+    //Uniform buffer
     OGL_CALL(glCreateBuffers(1, &u_trans_buffer_handle_));
-    OGL_CALL(glNamedBufferData(u_trans_buffer_handle_, 16*sizeof(float),NULL, GL_DYNAMIC_DRAW));
-    
+    OGL_CALL(glNamedBufferData(u_trans_buffer_handle_, 16*sizeof(float),nullptr, GL_STATIC_DRAW));
+
     OGL_CALL(glGenVertexArrays(1, &vao_));
     OGL_CALL(glBindVertexArray(vao_));
     OGL_CALL(glBindBuffer(GL_ARRAY_BUFFER, v_buffer_handle));
@@ -121,9 +116,8 @@ void SimpleShapeApplication::init() {
                                    reinterpret_cast<GLvoid *>(3 * sizeof(GLfloat))));
     OGL_CALL(glBindVertexArray(0));
  
-    OGL_CALL(glClearColor(0.81f, 0.81f, 0.8f, 1.0f));
+    OGL_CALL(glClearColor(0.81f, 0.81f, 0.81f, 1.0f));
 
-    auto [w, h] = frame_buffer_size();
     OGL_CALL(glViewport(0, 0, w, h));
 
     OGL_CALL(glUseProgram(program));
@@ -133,12 +127,22 @@ void SimpleShapeApplication::init() {
 }
 
 void SimpleShapeApplication::frame() {
-    P_ = glm::perspective(fov_, aspect_, near_, far_);
-    glm::mat4 PVM=P_* V_* M_;
+
+    P_ = glm::perspective( fov_, aspect_, near_, far_);
+
+    glm::mat4 PVM=P_*V_*M_;
     OGL_CALL(glNamedBufferSubData(u_trans_buffer_handle_, 0*sizeof(float),16*sizeof(float), &PVM[0]));
     OGL_CALL(glBindBufferBase(GL_UNIFORM_BUFFER, 1, u_trans_buffer_handle_));
 
     OGL_CALL(glBindVertexArray(vao_));
     OGL_CALL(glDrawElements(GL_TRIANGLES, 18, GL_UNSIGNED_BYTE, nullptr));
     OGL_CALL(glBindVertexArray(0));
+    OGL_CALL(glBindBufferBase(GL_UNIFORM_BUFFER, 1, 0));
+}
+
+void SimpleShapeApplication::framebuffer_resize_callback(int w, int h) {
+    Application::framebuffer_resize_callback(w, h);
+
+    aspect_ = static_cast<float>(w) / static_cast<float>(h);
+    OGL_CALL(glViewport(0, 0, w, h));
 }
