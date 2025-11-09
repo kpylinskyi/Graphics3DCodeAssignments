@@ -4,12 +4,8 @@
 
 #pragma once
 
-#include <vector>
-
 #include "glad/gl.h"
-
 #include "glm/glm.hpp"
-
 #include "Application/application.h"
 
 
