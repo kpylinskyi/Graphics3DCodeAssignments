@@ -18,3 +18,11 @@ Ale bufory uniform nie są częścią stanu Vertex Array Object, więc bindowani
 # PVM 5/5
 
 3.11.2025 10:49:42 OK
+
+# Pyramid 3/3
+
+12.11.2025 10:15:51 OK
+
+# Resize 8/8
+
+12.11.2025 10:17:11 OK
