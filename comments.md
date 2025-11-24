@@ -26,3 +26,9 @@ Ale bufory uniform nie są częścią stanu Vertex Array Object, więc bindowani
 # Resize 8/8
 
 12.11.2025 10:17:11 OK
+
+# Zoom 10/10
+
+17.11.2025 13:48:10 OK
+
+
