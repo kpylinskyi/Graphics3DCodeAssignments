@@ -31,4 +31,8 @@ Ale bufory uniform nie są częścią stanu Vertex Array Object, więc bindowani
 
 17.11.2025 13:48:10 OK
 
+# Camera movement 15/15
+
+24.11.2025 10:34:06 OK
+
 
