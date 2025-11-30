@@ -18,6 +18,8 @@
 namespace xe {
     class Application {
     public:
+        virtual ~Application() = default;
+
         Application(int width, int height, std::string title, bool debug, int swap_interval=1);
 
         void run(int verbose = 0);
