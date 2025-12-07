@@ -11,6 +11,7 @@
 #include "Material.h"
 
 namespace xe {
+    class KdMaterial;
 
     enum AttributeType {
         POSITION = 0,
@@ -20,6 +21,12 @@ namespace xe {
         TEXCOORD_1 = 4,
         COLOR_0 = 5,
         COUNT = 6
+    };
+
+    struct PrimitiveConfig {
+        size_t start;
+        size_t count;
+        KdMaterial* material;
     };
 
 
