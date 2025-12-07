@@ -7,14 +7,12 @@
 namespace xe {
     GLint KdMaterial::map_Kd_location_ = -1;
 
-    // Original constructor - sets texture to zero
     KdMaterial::KdMaterial(const glm::vec4 &Kd, bool use_vertex_colors)
     : Kd_(Kd)
     , use_vertex_colors_(use_vertex_colors)
     , texture_(0)
     {}
 
-    // New three parameter constructor
     KdMaterial::KdMaterial(const glm::vec4 &Kd, bool use_vertex_colors, GLuint texture)
     : Kd_(Kd)
     , use_vertex_colors_(use_vertex_colors)
@@ -36,7 +34,7 @@ namespace xe {
     void KdMaterial::bind() const {
         OGL_CALL(glUseProgram(program()));
         OGL_CALL(glBindBufferBase(GL_UNIFORM_BUFFER, 0, material_uniform_buffer()));
-        OGL_CALL(glNamedBufferSubData(material_uniform_buffer(), 0, sizeof(glm::vec4), &Kd_));
+        OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(glm::vec4), &Kd_));
         OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, sizeof(glm::vec4), sizeof(int), &use_vertex_colors_));
 
         // Check if texture is available
