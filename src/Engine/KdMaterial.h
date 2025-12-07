@@ -9,7 +9,11 @@
 namespace xe {
     class  KdMaterial : public AbstractMaterial<KdMaterial> {
     public:
+        // Original constructor - sets texture to zero
         KdMaterial(const glm::vec4& Kd, bool use_vertex_colors);
+
+        // New three parameter constructor
+        KdMaterial(const glm::vec4& Kd, bool use_vertex_colors, GLuint texture);
 
         static void init();
 
@@ -25,9 +29,9 @@ namespace xe {
     private:
         const glm::vec4 Kd_;
         const GLuint use_vertex_colors_;
+        const GLuint texture_;
+        static GLint map_Kd_location_;
     };
 }
-
-
 
 #endif //GRAPHICS3DCODE_KDMATERIAL_H
