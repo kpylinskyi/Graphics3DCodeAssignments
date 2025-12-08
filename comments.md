@@ -38,3 +38,7 @@ Ale bufory uniform nie są częścią stanu Vertex Array Object, więc bindowani
 # Mesh 12/12
 
 1.12.2025 10:25:53 OK
+
+# Kd material 20/20
+
+8.12.2025 11:02:18 OK
