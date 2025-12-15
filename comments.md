@@ -42,3 +42,8 @@ Ale bufory uniform nie są częścią stanu Vertex Array Object, więc bindowani
 # Kd material 20/20
 
 8.12.2025 11:02:18 OK
+
+# Textures 0/15
+
+15.12.2025 11:06:21
+Zmienili Państwo wygląd piramidy. 
