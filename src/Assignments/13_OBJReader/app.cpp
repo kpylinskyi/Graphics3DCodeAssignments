@@ -75,9 +75,6 @@ void SimpleShapeApplication::init() {
 
     xe::KdMaterial::init();
 
-    // Load texture
-    GLuint texture = xe::create_texture(std::string(ROOT_DIR) + "/Models/multicolor.png", true);
-
     // Load pyramid from OBJ file
     auto pyramid = xe::load_mesh_from_obj(std::string(ROOT_DIR) + "/Models/blue_marble.obj",
                                           std::string(ROOT_DIR) + "/Models");
