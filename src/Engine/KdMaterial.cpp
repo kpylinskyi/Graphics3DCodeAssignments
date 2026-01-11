@@ -4,8 +4,18 @@
 
 #include "KdMaterial.h"
 
+#include "mesh_loader.h"
+#include "texture.h"
+#include "utils.h"
+
 namespace xe {
     GLint KdMaterial::map_Kd_location_ = -1;
+
+    KdMaterial::KdMaterial(const glm::vec4 &Kd)
+    : Kd_(Kd)
+    , use_vertex_colors_(true)
+    , texture_(0)
+    {}
 
     KdMaterial::KdMaterial(const glm::vec4 &Kd, bool use_vertex_colors)
     : Kd_(Kd)
@@ -19,7 +29,16 @@ namespace xe {
     , texture_(texture)
     {}
 
+    void KdMaterial::set_texture(GLuint texture) {
+        if (texture <= 0) {
+            std::cerr << "KdMaterial::set_texture(): texture is invalid" << std::endl;
+        }
+        texture_ = texture;
+    }
+
     void KdMaterial::init() {
+        xe::add_mat_function("KdMaterial", KdMaterial::create_from_mtl);
+
         create_material_uniform_buffer(2*sizeof(glm::vec4));
         create_program_in_engine({{GL_VERTEX_SHADER, "Kd_vs.glsl"},{GL_FRAGMENT_SHADER, "Kd_fs.glsl"}});
 
@@ -29,6 +48,23 @@ namespace xe {
         }
 
         SPDLOG_WARN("map_Kd uniform location: {}", map_Kd_location_);
+    }
+
+    Material *KdMaterial::create_from_mtl(const mtl_material_t &mat, std::string mtl_dir) {
+        glm::vec4 color = get_color(mat.diffuse);
+        SPDLOG_DEBUG("Adding ColorMaterial {}", glm::to_string(color));
+        SPDLOG_INFO("Diffuse texture name: '{}'", mat.diffuse_texname);
+        SPDLOG_INFO("MTL directory: '{}'", mtl_dir);
+        auto material = new xe::KdMaterial(color, false);
+        if (!mat.diffuse_texname.empty()) {
+            auto texture = xe::create_texture(mtl_dir + "/" + mat.diffuse_texname, true);
+            SPDLOG_DEBUG("Adding Texture {} {:1d}", mat.diffuse_texname, texture);
+            if (texture > 0) {
+                material->set_texture(texture);
+            }
+        }
+
+        return material;
     }
 
     void KdMaterial::bind() const {
