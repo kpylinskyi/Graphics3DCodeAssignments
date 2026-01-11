@@ -99,29 +99,42 @@ void SimpleShapeApplication::init() {
     M_ = 1.0f;
 
     // A vector containing the x,y,z vertex coordinates and RGB colors for each vertex
-    std::vector<GLfloat> vertices;
-    vertices = {
-        // x      y      z      r     g     b       u     v
-        -0.5f, 0.0f, 0.0f,      1.0f, 0.0f, 0.0f,   0.1910f, 0.5000f,
-        0.0f, 0.5f, 0.0f,       1.0f, 0.0f, 0.0f,   0.5000f, 0.8090f,
-        0.5f,  0.0f, 0.0f,      1.0f, 0.0f, 0.0f,   0.8090f, 0.5000f,
-        0.0f, -0.5f, 0.0f,      1.0f, 0.0f, 0.0f,   0.5000f, 0.1910f,
+    std::vector<GLfloat> vertices = {
+        //Base
+        -0.5f, 0.5f, 0.0f,  0.5f, 0.5f, 0.5f, 0.1910f, 0.5f,
+        -0.5f, -0.5f, 0.0f, 0.5f, 0.5f, 0.5f, 0.5f, 0.1910f,
+        0.5f, -0.5f, 0.0f,  0.5f, 0.5f, 0.5f, 0.8090f, 0.5f,
 
-        0.0f, 0.0f, 1.0f,       1.0f, 0.0f, 0.0f,   0.0000f, 0.0000f,
-        0.0f, 0.0f, 1.0f,       1.0f, 1.0f, 0.0f,   0.0000f, 1.0000f,
-        0.0f, 0.0f, 1.0f,       0.0f, 1.0f, 0.0f,   1.0000f, 1.0000f,
-        0.0f, 0.0f, 1.0f,       0.0f, 0.0f, 1.0f,   1.0000f, 0.0000f,
+        0.5, 0.5, 0.0f,     0.5f, 0.5f, 0.5f, 0.5f, 0.8090f,
+
+        //+x facing side
+        0.5f, 0.5f, 0.0f,   1.0f, 0.0f, 0.0f, 0.5f, 0.8090f,
+        0.0f, 0.0f, 1.0f,   1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        0.5f, -0.5f, 0.0f,  1.0f, 0.0f, 0.0f, 0.1910f, 0.5f,
+
+        //-x facing side
+        -0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.1910f, 0.5f,
+        0.0f, 0.0f, 1.0f,   0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+        -0.5f, 0.5f, 0.0f,  0.0f, 1.0f, 0.0f, 0.5f, 0.1910f,
+
+        //+y facing side
+        -0.5f, 0.5f, 0.0f,  0.0f, 0.0f, 1.0f, 0.8090f, 0.5f,
+        0.0f, 0.0f, 1.0f,   0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+        0.5f, 0.5f, 0.0f,   0.0f, 0.0f, 1.0f, 0.5f, 0.8090f,
+
+        //-y facing side
+        -0.5f, -0.5f, 0.0f, 1.0f, 1.0f, 0.0f, 0.5f, 0.1910f,
+        0.0f, 0.0f, 1.0f,   1.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        0.5f, -0.5f, 0.0f,  1.0f, 1.0f, 0.0f, 0.8090f, 0.5f,
     };
 
-    std::vector<GLubyte> indices = {
-        3,0,1,
-        2,3,1,
-
-        3,4,0,
-        0,5,1,
-        2,1,6,
-        7,3,2,
-
+    std::vector<GLubyte> indices={
+        2, 1, 0,
+        0, 3, 2,
+        4, 5, 6,
+        7, 8, 9,
+        10, 11, 12,
+        15, 14, 13
     };
 
     const auto pyramid = new xe::Mesh(8 * sizeof(float), vertices.size() * sizeof(float), GL_STATIC_DRAW,
