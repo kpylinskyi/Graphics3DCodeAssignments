@@ -8,5 +8,6 @@ add_library(Engine ${SRC_FILES}
         KdMaterial.cpp
         KdMaterial.h
         texture.h
-        texture.cpp)
+        texture.cpp
+        BlinnPhongMaterial.cpp)
 target_link_libraries(Engine PUBLIC objreader OGL spdlog::spdlog)

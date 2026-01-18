@@ -121,26 +121,36 @@ namespace xe {
             if (sm.mat_idx >= 0) {
                 auto mat = smesh.materials[sm.mat_idx];
                 SPDLOG_DEBUG("Material illum {}", mat.illum);
+
+                std::string material_type;
                 switch (mat.illum) {
                     case 0:
-                        material = mat_functions["KdMaterial"](mat, mtl_dir);
+                        material_type = "KdMaterial";
                         break;
                     case 1:
-                        material = mat_functions["BlinnPhongMaterial"](mat, mtl_dir);
-                        break;
                     case 2:
-                        material = mat_functions["BlinnPhongMaterial"](mat, mtl_dir);
+                        material_type = "BlinnPhongMaterial";
                         break;
                     case 11:
-                        material = mat_functions["PBRMaterial"](mat, mtl_dir);
+                        material_type = "PBRMaterial";
                         break;
                     default:
-                        spdlog::error("Unknown Illumimination model {}", mat.illum);
+                        spdlog::error("Unknown Illumination model {}", mat.illum);
+                        material_type = "";
                         break;
                 }
+
+                if (!material_type.empty()) {
+                    auto it = mat_functions.find(material_type);
+                    if (it != mat_functions.end()) {
+                        material = it->second(mat, mtl_dir);
+                    } else {
+                        spdlog::error("Cannot find material function {}", material_type);
+                    }
+                }
+
                 if (!material)
                     material = (Material *) (xe::NullMaterial::null_material());
-
             }
 
             SPDLOG_DEBUG("Adding primitive {:4d} {:4d} {:4d}", i, 3 * sm.start, 3 * sm.end);
