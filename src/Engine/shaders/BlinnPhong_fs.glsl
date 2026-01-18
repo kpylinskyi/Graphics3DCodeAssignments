@@ -3,17 +3,19 @@
 layout(location=0) out vec4 vFragColor;
 in vec3 vertex_normal_vs;
 in vec3 vertex_position_vs;
-in vec4 vertex_color;
-in vec2 vertex_texcoord_0;
+in vec3 vertex_color;
+in vec2 tex_coord;
 
 layout(std140, binding=0) uniform Material {
-    vec4 Kd;
     vec4 Ka;
+    vec4 Kd;
     bool use_vertex_color;
     bool use_map_Kd;
 };
 
 const int MAX_POINT_LIGHTS = 16;
+const float PI = 3.141592653589793;
+const float INV_PI = 1.0 / PI;
 
 struct PointLight {
     vec3 position;
@@ -24,6 +26,8 @@ struct PointLight {
 
 layout (std140, binding = 2) uniform Lights {
     vec3 ambient;
+    int n_lights;
+    PointLight lights[MAX_POINT_LIGHTS];    
 };
 
 uniform sampler2D map_Kd;
@@ -36,14 +40,22 @@ vec3 srgb_gamma_correction(vec3 color) {
 
 void main() {
     vec3 normal = normalize(vertex_normal_vs);
+    if (!gl_FrontFacing) {
+        normal = -normal;
+    }
 
-    vec4 texture_color = texture(map_Kd, vertex_texcoord_0);
-    vec4 kd_color = use_vertex_color ? vertex_color * Kd : Kd;
-    vec4 color = use_map_Kd ? kd_color * texture_color : kd_color;
+    vec3 ambient_light = Ka.rgb * ambient;
 
-    // Ambient lighting
-    vec3 ambient_color = Ka.rgb * ambient;
+    vFragColor = vec4(ambient_light, 1.0f);
+    vFragColor.rgb=ambient_light;
 
-    vFragColor.a = 1.0;
-    vFragColor.rgb = ambient_color; // srgb_gamma_correction(ambient_color);
+    for (int i = 0; i < n_lights; ++i) {
+        vec3 light_direction = normalize(lights[i].position - vertex_position_vs);
+        float light_distance = length(lights[i].position - vertex_position_vs);
+        float r = max(lights[i].radius, light_distance);
+        float attenuation = 1.0 / (r * r);
+        
+        float diffuse = max(0.0, dot(normal, light_direction));
+        vFragColor.rgb += (1.0 / 3.1415) * lights[i].color * lights[i].intensity * attenuation * diffuse;
+    }
 }

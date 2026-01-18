@@ -56,7 +56,18 @@ void SimpleShapeApplication::cursor_position_callback(double x, double y) {
 void SimpleShapeApplication::init() {
     auto [w, h] = frame_buffer_size();
 
+    xe::BlinnPhongMaterial::init();
+
+    auto square = xe::load_mesh_from_obj(std::string(ROOT_DIR) + "/Models/square.obj",
+                                          std::string(ROOT_DIR) + "/Models");
+                                          
+    add_mesh(square);
+
+    xe::PointLight white_light(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(1.0f, 1.0f, 1.0f), 1.0f, 0.1f);
+    add_light(white_light);
+
     set_camera(new xe::Camera);
+    set_controller(new xe::CameraController(camera()));
 
     camera()->perspective(
         glm::radians(45.0f),
@@ -71,32 +82,18 @@ void SimpleShapeApplication::init() {
         glm::vec3(0.0f, 1.0f, 0.0f)
         );
 
-    set_controller(new xe::CameraController(camera()));
-
     M_ = 1.0f;
 
-    xe::KdMaterial::init();
-    xe::BlinnPhongMaterial::init();
-
-    // Load pyramid from OBJ file
-    auto square = xe::load_mesh_from_obj(std::string(ROOT_DIR) + "/Models/square.obj",
-                                          std::string(ROOT_DIR) + "/Models");
-    add_mesh(square);
-
-    //Uniform buffer
-    // Transforms
     OGL_CALL(glCreateBuffers(1, &u_trans_buffer_handle_));
-    // 2 x mat4 + mat3 (stored as 3 x vec4)
-    constexpr size_t trans_buffer_size = 2*sizeof(glm::mat4) + 3*sizeof(glm::vec4);
-    OGL_CALL(glNamedBufferData(u_trans_buffer_handle_, trans_buffer_size, nullptr, GL_DYNAMIC_DRAW));
+    OGL_CALL(glNamedBufferData(u_trans_buffer_handle_, 48*sizeof(float), NULL, GL_DYNAMIC_DRAW));
 
     // Lights
     OGL_CALL(glCreateBuffers(1, &u_light_buffer_handle_));
     OGL_CALL(glNamedBufferData(
         u_light_buffer_handle_,
-        sizeof(glm::vec3),
+        (sizeof(glm::vec3)+sizeof(int)+16*sizeof(xe::PointLight)),
         nullptr,
-        GL_DYNAMIC_DRAW
+        GL_DYNAMIC_DRAW  
     ));
 
     OGL_CALL(glClearColor(0.81f, 0.81f, 0.8f, 1.0f));
@@ -119,26 +116,27 @@ void SimpleShapeApplication::frame() {
         glm::cross(R[0], R[1])
     );
 
-    // Bind and upload transformations buffer (binding point 1)
-    OGL_CALL(glBindBufferBase(GL_UNIFORM_BUFFER, 1, u_trans_buffer_handle_));
-
-    // PVM matrix
-    OGL_CALL(glNamedBufferSubData(u_trans_buffer_handle_, 0, sizeof(glm::mat4), &PVM[0]));
-
-    // VM matrix
-    OGL_CALL(glNamedBufferSubData(u_trans_buffer_handle_, sizeof(glm::mat4), sizeof(glm::mat4), &VM[0]));
-
-    // VM_Normal matrix column by column
-    constexpr size_t vm_normal_offset = 2 * sizeof(glm::mat4);
-    OGL_CALL(glNamedBufferSubData(u_trans_buffer_handle_, vm_normal_offset + 0 * sizeof(glm::vec4), sizeof(glm::vec3), &VM_Normal[0]));
-    OGL_CALL(glNamedBufferSubData(u_trans_buffer_handle_, vm_normal_offset + 1 * sizeof(glm::vec4), sizeof(glm::vec3), &VM_Normal[1]));
-    OGL_CALL(glNamedBufferSubData(u_trans_buffer_handle_, vm_normal_offset + 2 * sizeof(glm::vec4), sizeof(glm::vec3), &VM_Normal[2]));
-
-    // Bind and upload lights buffer (binding point 2)
-    OGL_CALL(glBindBufferBase(GL_UNIFORM_BUFFER, 2, u_light_buffer_handle_));
-
     constexpr glm::vec3 ambient = {0.25f, 0.25f, 0.25f};
-    OGL_CALL(glNamedBufferSubData(u_light_buffer_handle_, 0, sizeof(glm::vec3), &ambient));
+
+    OGL_CALL(glNamedBufferSubData(u_light_buffer_handle_, 0*sizeof(float), sizeof(glm::vec3), &ambient[0]));
+
+    int n_lights=lights_.size();
+    OGL_CALL(glNamedBufferSubData(u_light_buffer_handle_, sizeof(glm::vec3), sizeof(int), &n_lights));
+
+    for(int i=0; i<n_lights; ++i){
+        xe::PointLight transformed_light = xe::transform(lights_[i], VM);
+        size_t light_offset = sizeof(glm::vec3) + sizeof(int) + i*sizeof(xe::PointLight);
+        OGL_CALL(glNamedBufferSubData(u_light_buffer_handle_, light_offset, sizeof(xe::PointLight), &transformed_light)); 
+    }
+    
+    OGL_CALL(glNamedBufferSubData(u_trans_buffer_handle_, 0*sizeof(float), 16*sizeof(float), &PVM[0]));
+    OGL_CALL(glNamedBufferSubData(u_trans_buffer_handle_, 16*sizeof(float), 16*sizeof(float), &VM[0]));
+    OGL_CALL(glNamedBufferSubData(u_trans_buffer_handle_, 32*sizeof(float) +0*sizeof(glm::vec4), sizeof(glm::vec3), &VM_Normal[0]));
+    OGL_CALL(glNamedBufferSubData(u_trans_buffer_handle_, 32*sizeof(float)+ 1*sizeof(glm::vec4), sizeof(glm::vec3), &VM_Normal[1]));
+    OGL_CALL(glNamedBufferSubData(u_trans_buffer_handle_, 32*sizeof(float)+ 2*sizeof(glm::vec4), sizeof(glm::vec3), &VM_Normal[2]));
+
+    OGL_CALL(glBindBufferBase(GL_UNIFORM_BUFFER, 1, u_trans_buffer_handle_));
+    OGL_CALL(glBindBufferBase(GL_UNIFORM_BUFFER, 2, u_light_buffer_handle_));
 
 
     for (const auto mesh: meshes_) {
@@ -158,6 +156,6 @@ void SimpleShapeApplication::add_mesh(xe::Mesh *mesh) {
     meshes_.push_back(mesh);
 }
 
-void SimpleShapeApplication::add_light(xe::PointLight *light) {
+void SimpleShapeApplication::add_light(xe::PointLight light) {
     lights_.push_back(light);
 }

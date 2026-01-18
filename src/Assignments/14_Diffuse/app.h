@@ -44,7 +44,7 @@ public:
     xe::Camera* camera() const;
 
     void add_mesh(xe::Mesh *mesh);
-    void add_light(xe::PointLight *light);
+    void add_light(xe::PointLight light);
 
 private:
     GLuint vao_;
@@ -58,5 +58,5 @@ private:
 
     std::vector<xe::Mesh*> meshes_;
 
-    std::vector<xe::PointLight*> lights_;
+    std::vector<xe::PointLight> lights_;
 };

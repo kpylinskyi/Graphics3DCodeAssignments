@@ -40,8 +40,6 @@ namespace xe {
     }
 
     void BlinnPhongMaterial::init() {
-        xe::add_mat_function("BlinnPhongMaterial", BlinnPhongMaterial::create_from_mtl);
-
         create_material_uniform_buffer(3*sizeof(glm::vec4));
         create_program_in_engine({{GL_VERTEX_SHADER, "BlinnPhong_vs.glsl"},{GL_FRAGMENT_SHADER, "BlinnPhong_fs.glsl"}});
 
@@ -51,17 +49,17 @@ namespace xe {
         }
 
         SPDLOG_WARN("map_Kd uniform location: {}", map_Kd_location_);
+        xe::add_mat_function("BlinnPhongMaterial", BlinnPhongMaterial::create_from_mtl);
     }
 
     Material *BlinnPhongMaterial::create_from_mtl(const mtl_material_t &mat, std::string mtl_dir) {
-        glm::vec4 diffuse = get_color(mat.diffuse);
+        glm::vec4 color = xe::get_color(mat.diffuse);
+        SPDLOG_DEBUG("Adding colorMaterial", glm::to_string(color));
+        
         glm::vec4 ambient = get_color(mat.ambient);
+        SPDLOG_DEBUG("Adding AmbientMaterial", glm::to_string(ambient));
 
-        SPDLOG_DEBUG("Adding BlinnPhongMaterial diffuse: {} ambient: {}", glm::to_string(diffuse), glm::to_string(ambient));
-        SPDLOG_INFO("Diffuse texture name: '{}'", mat.diffuse_texname);
-        SPDLOG_INFO("MTL directory: '{}'", mtl_dir);
-
-        const auto material = new xe::BlinnPhongMaterial(diffuse, ambient, false);
+        const auto material = new xe::BlinnPhongMaterial(color, ambient, false);
 
         if (!mat.diffuse_texname.empty()) {
             auto texture = xe::create_texture(mtl_dir + "/" + mat.diffuse_texname, true);
@@ -78,17 +76,14 @@ namespace xe {
         OGL_CALL(glUseProgram(program()));
         OGL_CALL(glBindBufferBase(GL_UNIFORM_BUFFER, 0, material_uniform_buffer()));
 
-        OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(glm::vec4), &Kd_));
-        OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, sizeof(glm::vec4), sizeof(glm::vec4), &Ka_));
+        OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(glm::vec4), &Ka_));
+        OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, sizeof(glm::vec4), sizeof(glm::vec4), &Kd_));
         OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 2*sizeof(glm::vec4), sizeof(int), &use_vertex_colors_));
 
-        // Check if texture is available
         if (texture_ > 0) {
-            // Load 1 into use_map_Kd field
-            GLuint use_map_Kd = 1;
-            OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, sizeof(glm::vec4) + sizeof(int), sizeof(int), &use_map_Kd));
 
-            // Set active texture unit to 0 and bind texture
+            GLuint use_map_Kd = 1;
+
             OGL_CALL(glActiveTexture(GL_TEXTURE0));
             OGL_CALL(glBindTexture(GL_TEXTURE_2D, texture_));
 
