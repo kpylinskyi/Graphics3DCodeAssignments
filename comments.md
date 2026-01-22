@@ -53,3 +53,8 @@ Zmienili Państwo wygląd piramidy.
 # OBJ reader 5/5
 
 12.01.2026 11:07:36 OK 
+
+# Diffuse 25/25
+
+22.01.2026 14:14:11 OK
+
