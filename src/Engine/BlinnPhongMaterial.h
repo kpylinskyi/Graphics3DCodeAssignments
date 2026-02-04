@@ -34,6 +34,10 @@ namespace xe {
     private:
         glm::vec4 Kd_;
         glm::vec4 Ka_;
+
+        glm::vec4 Ks_;
+        float Ns_;
+
         GLuint use_vertex_colors_;
         GLuint texture_;
         static GLint map_Kd_location_;

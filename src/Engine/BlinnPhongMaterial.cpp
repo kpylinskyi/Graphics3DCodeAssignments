@@ -14,6 +14,8 @@ namespace xe {
     BlinnPhongMaterial::BlinnPhongMaterial(const glm::vec4 &Kd)
     : Kd_(Kd)
     , Ka_(glm::vec4())
+    , Ks_(glm::vec4(1.0f))
+    , Ns_(500.0f)
     , use_vertex_colors_(true)
     , texture_(0)
     {}
@@ -21,6 +23,8 @@ namespace xe {
     BlinnPhongMaterial::BlinnPhongMaterial(const glm::vec4 &Kd, const glm::vec4 &Ka, bool use_vertex_colors)
     : Kd_(Kd)
     , Ka_(Ka)
+    , Ks_(glm::vec4(1.0f))
+    , Ns_(500.0f)
     , use_vertex_colors_(use_vertex_colors)
     , texture_(0)
     {}
@@ -28,6 +32,8 @@ namespace xe {
     BlinnPhongMaterial::BlinnPhongMaterial(const glm::vec4 &Kd, const glm::vec4 &Ka, bool use_vertex_colors, GLuint texture)
     : Kd_(Kd)
     , Ka_(Ka)
+    , Ks_(glm::vec4(1.0f))
+    , Ns_(500.0f)
     , use_vertex_colors_(use_vertex_colors)
     , texture_(texture)
     {}
@@ -40,7 +46,7 @@ namespace xe {
     }
 
     void BlinnPhongMaterial::init() {
-        create_material_uniform_buffer(3*sizeof(glm::vec4));
+        create_material_uniform_buffer(5 * sizeof(glm::vec4));
         create_program_in_engine({{GL_VERTEX_SHADER, "BlinnPhong_vs.glsl"},{GL_FRAGMENT_SHADER, "BlinnPhong_fs.glsl"}});
 
         map_Kd_location_ = glGetUniformLocation(program(),"map_Kd");
@@ -59,7 +65,14 @@ namespace xe {
         glm::vec4 ambient = get_color(mat.ambient);
         SPDLOG_DEBUG("Adding AmbientMaterial", glm::to_string(ambient));
 
+        glm::vec4 specular = get_color(mat.specular);
+        float shininess = mat.shininess;
+        SPDLOG_DEBUG("Adding Specular: {}, Shininess: {}", glm::to_string(specular), shininess);
+
         const auto material = new xe::BlinnPhongMaterial(color, ambient, false);
+
+        material->Ks_ = specular;
+        material->Ns_ = shininess;
 
         if (!mat.diffuse_texname.empty()) {
             auto texture = xe::create_texture(mtl_dir + "/" + mat.diffuse_texname, true);
@@ -78,11 +91,17 @@ namespace xe {
 
         OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(glm::vec4), &Ka_));
         OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, sizeof(glm::vec4), sizeof(glm::vec4), &Kd_));
-        OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 2*sizeof(glm::vec4), sizeof(int), &use_vertex_colors_));
+        
+        OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 2*sizeof(glm::vec4), sizeof(glm::vec4), &Ks_));
+        OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 3*sizeof(glm::vec4), sizeof(float), &Ns_));
+        
+        OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 3*sizeof(glm::vec4), sizeof(int), &use_vertex_colors_));
 
         if (texture_ > 0) {
 
             GLuint use_map_Kd = 1;
+
+            OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 3*sizeof(glm::vec4) + sizeof(float) + sizeof(int), sizeof(int), &use_map_Kd));
 
             OGL_CALL(glActiveTexture(GL_TEXTURE0));
             OGL_CALL(glBindTexture(GL_TEXTURE_2D, texture_));
@@ -94,8 +113,8 @@ namespace xe {
         } else {
             // Load 0 into use_map_Kd field
             GLuint use_map_Kd = 0;
-            OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, sizeof(glm::vec4) + sizeof(int), sizeof(int), &use_map_Kd));
-        }
+            OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 3*sizeof(glm::vec4) + sizeof(float) + sizeof(int), sizeof(int), &use_map_Kd));
+    }
     }
 
     void BlinnPhongMaterial::unbind() const {
