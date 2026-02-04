@@ -9,8 +9,11 @@ in vec2 tex_coord;
 layout(std140, binding=0) uniform Material {
     vec4 Ka;
     vec4 Kd;
-    bool use_vertex_color;
-    bool use_map_Kd;
+    vec4 Ks;
+    float Ns;
+    int use_vertex_color;
+    int use_map_Kd;
+    ivec2 _padding; 
 };
 
 const int MAX_POINT_LIGHTS = 16;
@@ -47,7 +50,8 @@ void main() {
     vec3 ambient_light = Ka.rgb * ambient;
 
     vFragColor = vec4(ambient_light, 1.0f);
-    vFragColor.rgb=ambient_light;
+
+    vec3 V = normalize(-vertex_position_vs);
 
     for (int i = 0; i < n_lights; ++i) {
         vec3 light_direction = normalize(lights[i].position - vertex_position_vs);
@@ -56,6 +60,14 @@ void main() {
         float attenuation = 1.0 / (r * r);
         
         float diffuse = max(0.0, dot(normal, light_direction));
-        vFragColor.rgb += (1.0 / 3.1415) * lights[i].color * lights[i].intensity * attenuation * diffuse;
+        vFragColor.rgb += INV_PI * Kd.rgb * lights[i].color * lights[i].intensity * attenuation * diffuse;
+
+        vec3 H = normalize(light_direction + V);
+
+        float NdotH = max(0.0, dot(normal, H));
+        float specular_factor = (Ns + 8.0) / (8.0 * PI) * pow(NdotH, Ns);
+        vec3 specular_component = specular_factor * Ks.rgb * lights[i].color * lights[i].intensity * attenuation;
+        
+        vFragColor.rgb += specular_component;
     }
 }
