@@ -58,3 +58,8 @@ Zmienili Państwo wygląd piramidy.
 
 22.01.2026 14:14:11 OK
 
+# Specular
+
+14.02.2026 15:35:33
+W metodzie bind BlinnPhongMaterial use_vertex_color jest przesyłane z tym samym ofsetem i nadpisuje Ns_. 
+W shaderze czlon specular powinien być jeszcze mnożony przez diffuse.
