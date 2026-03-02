@@ -47,27 +47,44 @@ void main() {
         normal = -normal;
     }
 
-    vec3 ambient_light = Ka.rgb * ambient;
+    // Базовый цвет с учетом текстуры (как в правильной версии)
+    vec4 base_color = Kd;
+    if (use_map_Kd != 0) {
+        base_color *= texture(map_Kd, tex_coord);
+    }
 
-    vFragColor = vec4(ambient_light, 1.0f);
+    // Ambient компонент
+    vec3 final_color = Ka.rgb * ambient;
 
+    // Вектор взгляда
     vec3 V = normalize(-vertex_position_vs);
 
     for (int i = 0; i < n_lights; ++i) {
-        vec3 light_direction = normalize(lights[i].position - vertex_position_vs);
-        float light_distance = length(lights[i].position - vertex_position_vs);
+        vec3 L_vec = lights[i].position - vertex_position_vs;
+        float light_distance = length(L_vec);
+        vec3 L = normalize(L_vec);
+        
+        float diffuse_factor = max(dot(normal, L), 0.0);
+        
         float r = max(lights[i].radius, light_distance);
         float attenuation = 1.0 / (r * r);
-        
-        float diffuse = max(0.0, dot(normal, light_direction));
-        vFragColor.rgb += INV_PI * Kd.rgb * lights[i].color * lights[i].intensity * attenuation * diffuse;
 
-        vec3 H = normalize(light_direction + V);
-
-        float NdotH = max(0.0, dot(normal, H));
-        float specular_factor = (Ns + 8.0) / (8.0 * PI) * pow(NdotH, Ns);
-        vec3 specular_component = specular_factor * Ks.rgb * lights[i].color * lights[i].intensity * attenuation;
+        // Half-vector для specular
+        vec3 H = normalize(L + V);
+        float NdotH = max(dot(normal, H), 0.0);
         
-        vFragColor.rgb += specular_component;
+        // Нормализация specular
+        float normalization = (Ns + 8.0) / (8.0 * PI);
+        vec3 specular = Ks.rgb * normalization * pow(NdotH, Ns);
+
+        // Добавляем диффузную и specular компоненты вместе (как в правильной версии)
+        final_color += (base_color.rgb * INV_PI + specular) 
+                     * lights[i].color 
+                     * lights[i].intensity 
+                     * diffuse_factor 
+                     * attenuation;
     }
+
+    vFragColor.a = base_color.a;
+    vFragColor.rgb = srgb_gamma_correction(final_color);
 }
