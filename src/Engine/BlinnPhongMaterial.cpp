@@ -95,7 +95,7 @@ namespace xe {
         OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 2*sizeof(glm::vec4), sizeof(glm::vec4), &Ks_));
         OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 3*sizeof(glm::vec4), sizeof(float), &Ns_));
         
-        OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 3*sizeof(glm::vec4), sizeof(int), &use_vertex_colors_));
+        OGL_CALL(glBufferSubData(GL_UNIFORM_BUFFER, 3*sizeof(glm::vec4) + sizeof(float), sizeof(int), &use_vertex_colors_));
 
         if (texture_ > 0) {
 
